@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finite Differences Calculator | Purple Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 50%, #4a2066 100%);
+            min-height: 100vh;
+            color: #fff;
+            line-height: 1.6;
+        }
+        
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        
+        .header { text-align: center; padding: 40px 20px 20px 20px; }
+        
+        .header h1 {
+            font-size: 3.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #e879f9, #c026d3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        
+        .header p { font-size: 1.2em; opacity: 0.9; color: #e9d5ff; }
+        
+        /* CSS Fractions - ALL formulas will use this */
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 4px;
+        }
+        .fraction .numerator {
+            border-bottom: 2px solid #e879f9;
+            padding: 0 8px;
+            font-weight: 500;
+        }
+        .fraction .denominator {
+            padding: 2px 8px 0 8px;
+        }
+        
+        /* Big fraction for main formulas */
+        .big-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin: 10px 0;
+        }
+        .big-fraction .numerator {
+            font-size: 1.2em;
+            border-bottom: 2px solid #e879f9;
+            padding: 0 15px;
+        }
+        .big-fraction .denominator {
+            font-size: 1.2em;
+            padding: 5px 15px 0 15px;
+        }
+        
+        .formula-block {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .definition-box {
+            background: linear-gradient(135deg, rgba(192, 38, 211, 0.2), rgba(232, 121, 249, 0.2));
+            border: 1px solid rgba(232, 121, 249, 0.5);
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin: 20px auto 30px auto;
+            max-width: 1000px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .definition-box h3 { color: #f0abfc; font-size: 1.3em; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .definition-box p { font-size: 1.05em; line-height: 1.6; color: #e9d5ff; }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 35px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(232, 121, 249, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(192, 38, 211, 0.2); border-color: rgba(232, 121, 249, 0.6); }
+        .card h2 { font-size: 1.8em; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; color: #f0abfc; }
+        
+        .formula-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 20px 0;
+        }
+        
+        .method-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid rgba(232, 121, 249, 0.2);
+            cursor: pointer;
+        }
+        
+        .method-card:hover { background: rgba(216, 92, 255, 0.15); border-color: #e879f9; transform: scale(1.02); }
+        .method-card.active { background: linear-gradient(135deg, rgba(192, 38, 211, 0.3), rgba(232, 121, 249, 0.3)); border-color: #e879f9; box-shadow: 0 0 20px rgba(232, 121, 249, 0.3); }
+        .method-card h3 { color: #f0abfc; font-size: 1.4em; margin-bottom: 15px; }
+        .method-card .formula { font-size: 1.1em; margin: 15px 0; color: #e9d5ff; }
+        .accuracy { display: inline-block; background: linear-gradient(135deg, #c026d3, #e879f9); padding: 4px 12px; border-radius: 20px; font-size: 0.8em; margin-top: 10px; }
+        .method-description { font-size: 0.9em; margin-top: 15px; color: #e9d5ff; }
+        
+        .example-detail {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 25px;
+            border-left: 4px solid #e879f9;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .example-detail h3 { color: #e879f9; margin-bottom: 20px; font-size: 1.4em; }
+        
+        .sample-container {
+            margin-bottom: 35px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .sample-title {
+            color: #f0abfc;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(232, 121, 249, 0.3);
+        }
+        
+        .example-step { padding: 12px 0; border-bottom: 1px solid rgba(232, 121, 249, 0.15); }
+        .example-step:last-child { border-bottom: none; }
+        .example-step strong { color: #f0abfc; }
+        .highlight { color: #e879f9; font-weight: bold; }
+        
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 35px; }
+        .input-group { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 10px; font-weight: 500; color: #f0abfc; }
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(232, 121, 249, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            font-family: monospace;
+            transition: all 0.3s;
+        }
+        input:focus, textarea:focus { outline: none; border-color: #e879f9; background: rgba(232, 121, 249, 0.1); box-shadow: 0 0 15px rgba(232, 121, 249, 0.3); }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #c026d3, #e879f9);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover { transform: scale(1.02); box-shadow: 0 10px 30px rgba(192, 38, 211, 0.4); }
+        
+        .results { background: rgba(255, 255, 255, 0.03); border-radius: 20px; padding: 25px; }
+        .result-item { background: rgba(255, 255, 255, 0.03); border-radius: 15px; padding: 18px; margin-bottom: 15px; transition: all 0.3s; border-left: 3px solid; }
+        .result-item:hover { background: rgba(232, 121, 249, 0.1); }
+        .result-item.forward { border-left-color: #a855f7; }
+        .result-item.backward { border-left-color: #d946ef; }
+        .result-item.central { border-left-color: #f43f5e; }
+        .result-item.true { border-left-color: #22c55e; }
+        .result-item h4 { color: #f0abfc; margin-bottom: 10px; }
+        .result-value { font-size: 1.8em; font-family: monospace; font-weight: bold; color: #e9d5ff; }
+        .error-value { font-size: 0.9em; color: #f43f5e; margin-top: 8px; }
+        .placeholder { text-align: center; padding: 60px 20px; opacity: 0.5; }
+        
+        .examples-section { margin-top: 25px; }
+        .category { margin-bottom: 15px; }
+        
+        .category-header {
+            background: rgba(232, 121, 249, 0.15);
+            border: 1px solid rgba(232, 121, 249, 0.3);
+            border-radius: 15px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .category-header:hover { background: rgba(232, 121, 249, 0.25); transform: translateX(5px); }
+        .category-header.active { background: linear-gradient(135deg, rgba(192, 38, 211, 0.3), rgba(232, 121, 249, 0.3)); border-color: #e879f9; border-radius: 15px 15px 0 0; }
+        .category-title { color: #f0abfc; font-size: 1.1em; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .category-icon { font-size: 1.3em; }
+        .category-arrow { color: #e879f9; font-size: 1.2em; transition: transform 0.3s; }
+        .category-arrow.rotated { transform: rotate(180deg); }
+        
+        .category-content {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 0 0 15px 15px;
+            padding: 20px;
+            display: none;
+            border: 1px solid rgba(232, 121, 249, 0.2);
+            border-top: none;
+            animation: slideDown 0.3s ease;
+        }
+        .category-content.show { display: block; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .example-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+        .example-btn {
+            background: rgba(232, 121, 249, 0.15);
+            border: 1px solid rgba(232, 121, 249, 0.4);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #f0abfc;
+        }
+        .example-btn:hover { background: linear-gradient(135deg, #c026d3, #e879f9); color: white; transform: translateY(-2px); }
+        
+        .tips-box { margin-top: 20px; padding: 15px; background: rgba(255, 255, 255, 0.03); border-radius: 15px; }
+        .tips-title { font-size: 0.9em; color: #f0abfc; margin-bottom: 10px; }
+        .tips-content { font-size: 0.8em; color: #e9d5ff; display: flex; flex-wrap: wrap; gap: 15px; }
+        .tips-content span { background: rgba(232, 121, 249, 0.1); padding: 4px 10px; border-radius: 15px; }
+        
+        @media (max-width: 768px) {
+            .calc-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 2.2em; }
+            .card { padding: 20px; }
+            .example-btn { padding: 5px 10px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ Finite Differences Calculator</h1>
+            <p>Numerical Differentiation Made Simple with Forward, Backward & Central Methods</p>
+        </div>
+        
+        <div class="definition-box">
+            <h3><span>📖</span> What is Finite Difference? <span>🧮</span></h3>
+            <p>
+                <strong>Finite difference methods</strong> are numerical techniques used to approximate derivatives of functions 
+                using discrete values at specific points. Instead of finding an exact derivative formula, finite differences 
+                estimate the slope using nearby points: 
+                    </p>
+					<p style="margin-top: 15px;">
+						<strong>Forward Difference:</strong> 
+						f'(x) ≈ 
+						<span class="fraction">
+							<span class="numerator">f(x+h) - f(x)</span>
+							<span class="denominator">h</span>
+						</span>
+					</p>
+					<p>
+						<strong>Backward Difference:</strong> 
+						f'(x) ≈ 
+						<span class="fraction">
+							<span class="numerator">f(x) - f(x-h)</span>
+							<span class="denominator">h</span>
+						</span>
+					</p>
+					<p>
+						<strong>Central Difference:</strong> 
+						f'(x) ≈ 
+						<span class="fraction">
+							<span class="numerator">f(x+h) - f(x-h)</span>
+							<span class="denominator">2h</span>
+						</span>
+					</p>
+					<p style="margin-top: 15px;">
+					These methods are essential in physics, engineering, and computer science for solving differential equations.
+            </p>
+        </div>
+        
+        <div class="card">
+            <h2>📖 The Three Methods <span style="font-size: 0.8rem;">(Click on any method to see step-by-step examples)</span></h2>
+            <div class="formula-grid">
+                <div class="method-card" onclick="showMethodExample('forward')" id="card-forward">
+                    <h3>➡️ Forward Difference</h3>
+                    <div class="formula">
+                        f'(x) = 
+                        <span class="fraction">
+                            <span class="numerator">f(x+h) - f(x)</span>
+                            <span class="denominator">h</span>
+                        </span>
+                    </div>
+                    <p>First-order accurate</p>
+                    <span class="accuracy">O(h)</span>
+                    <p class="method-description">Uses the point ahead (x+h). Best for left endpoints.</p>
+                </div>
+                
+                <div class="method-card" onclick="showMethodExample('backward')" id="card-backward">
+                    <h3>⬅️ Backward Difference</h3>
+                    <div class="formula">
+                        f'(x) = 
+                        <span class="fraction">
+                            <span class="numerator">f(x) - f(x-h)</span>
+                            <span class="denominator">h</span>
+                        </span>
+                    </div>
+                    <p>First-order accurate</p>
+                    <span class="accuracy">O(h)</span>
+                    <p class="method-description">Uses the point behind (x-h). Best for right endpoints.</p>
+                </div>
+                
+                <div class="method-card" onclick="showMethodExample('central')" id="card-central">
+                    <h3>🎯 Central Difference</h3>
+                    <div class="formula">
+                        f'(x) = 
+                        <span class="fraction">
+                            <span class="numerator">f(x+h) - f(x-h)</span>
+                            <span class="denominator">2h</span>
+                        </span>
+                    </div>
+                    <p>Second-order accurate</p>
+                    <span class="accuracy">O(h²) ⭐ Most Accurate</span>
+                    <p class="method-description">Uses points on both sides. Cancels first-order error terms.</p>
+                </div>
+            </div>
+            
+            <div id="exampleDetail" class="example-detail">
+                <h3 id="exampleTitle">✨ Click any method above to see 2 worked examples</h3>
+                <div id="exampleContent">
+                    <p style="text-align: center; opacity: 0.7;">Select Forward, Backward, or Central Difference to see detailed step-by-step examples.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>🧮 Interactive Calculator</h2>
+            <div class="calc-grid">
+                <div>
+                    <div class="input-group">
+                        <label>📌 Function f(x) =</label>
+                        <textarea id="function" rows="2" placeholder="Examples: x**2, sin(x), exp(x)">x**2</textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>🎯 True Derivative f'(x) = (optional)</label>
+                        <textarea id="trueDerivative" rows="2" placeholder="Example: 2*x">2*x</textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>📍 Point x₀ =</label>
+                        <input type="number" id="xValue" step="any" value="2">
+                    </div>
+                    <div class="input-group">
+                        <label>📏 Step size h =</label>
+                        <input type="number" id="hValue" step="any" value="0.1">
+                    </div>
+                    <button onclick="calculate()">💜 Calculate Now</button>
+                </div>
+                <div>
+                    <div id="results" style="display: none;"></div>
+                    <div id="placeholder" class="placeholder">
+                        <p>✨ Your results will appear here</p>
+                        <p style="font-size: 0.9em;">Enter a function and click Calculate</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="examples-section">
+                <div class="category">
+                    <div class="category-header" onclick="toggleCategory('poly')">
+                        <div class="category-title"><span class="category-icon">📐</span> Polynomial Functions</div>
+                        <div class="category-arrow" id="arrow-poly">▼</div>
+                    </div>
+                    <div class="category-content" id="content-poly">
+                        <div class="example-buttons">
+                            <button class="example-btn" onclick="setExample('x**2', '2*x', 2, 0.1)">x²</button>
+                            <button class="example-btn" onclick="setExample('x**3', '3*x**2', 2, 0.1)">x³</button>
+                            <button class="example-btn" onclick="setExample('x**4', '4*x**3', 2, 0.1)">x⁴</button>
+                            <button class="example-btn" onclick="setExample('x**3 - 2*x', '3*x**2 - 2', 2, 0.1)">x³ - 2x</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="category">
+                    <div class="category-header" onclick="toggleCategory('trig')">
+                        <div class="category-title"><span class="category-icon">📐</span> Trigonometric Functions</div>
+                        <div class="category-arrow" id="arrow-trig">▼</div>
+                    </div>
+                    <div class="category-content" id="content-trig">
+                        <div class="example-buttons">
+                            <button class="example-btn" onclick="setExample('sin(x)', 'cos(x)', 0.785398, 0.01)">sin(x)</button>
+                            <button class="example-btn" onclick="setExample('cos(x)', '-sin(x)', 1.570796, 0.01)">cos(x)</button>
+                            <button class="example-btn" onclick="setExample('5*sin(x)', '5*cos(x)', 1.570796, 0.01)">5·sin(x)</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="category">
+                    <div class="category-header" onclick="toggleCategory('exp')">
+                        <div class="category-title"><span class="category-icon">📈</span> Exponential & Logarithmic</div>
+                        <div class="category-arrow" id="arrow-exp">▼</div>
+                    </div>
+                    <div class="category-content" id="content-exp">
+                        <div class="example-buttons">
+                            <button class="example-btn" onclick="setExample('exp(x)', 'exp(x)', 0, 0.01)">eˣ</button>
+                            <button class="example-btn" onclick="setExample('exp(2*x)', '2*exp(2*x)', 0, 0.001)">e²ˣ</button>
+                            <button class="example-btn" onclick="setExample('log(x)', '1/x', 1, 0.01)">ln(x)</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="category">
+                    <div class="category-header" onclick="toggleCategory('pi')">
+                        <div class="category-title"><span class="category-icon">π</span> Functions with π (Pi)</div>
+                        <div class="category-arrow" id="arrow-pi">▼</div>
+                    </div>
+                    <div class="category-content" id="content-pi">
+                        <div class="example-buttons">
+                            <button class="example-btn" onclick="setExample('sin(pi * x)', 'pi * cos(pi * x)', 0.5, 0.001)">sin(πx)</button>
+                            <button class="example-btn" onclick="setExample('cos(pi * x)', '-pi * sin(pi * x)', 0.25, 0.001)">cos(πx)</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="category">
+                    <div class="category-header" onclick="toggleCategory('root')">
+                        <div class="category-title"><span class="category-icon">√</span> Rational & Root Functions</div>
+                        <div class="category-arrow" id="arrow-root">▼</div>
+                    </div>
+                    <div class="category-content" id="content-root">
+                        <div class="example-buttons">
+                            <button class="example-btn" onclick="setExample('1/x', '-1/x**2', 1, 0.01)">1/x</button>
+                            <button class="example-btn" onclick="setExample('sqrt(x)', '1/(2*sqrt(x))', 4, 0.01)">√x</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="category">
+                    <div class="category-header" onclick="toggleCategory('complex')">
+                        <div class="category-title"><span class="category-icon">🔗</span> Complex & Combined Functions</div>
+                        <div class="category-arrow" id="arrow-complex">▼</div>
+                    </div>
+                    <div class="category-content" id="content-complex">
+                        <div class="example-buttons">
+                            <button class="example-btn" onclick="setExample('x**2 * sin(x)', '2*x*sin(x) + x**2*cos(x)', 1, 0.001)">x²·sin(x)</button>
+                            <button class="example-btn" onclick="setExample('exp(x) * sin(x)', 'exp(x)*(sin(x) + cos(x))', 0, 0.001)">eˣ·sin(x)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tips-box">
+                <div class="tips-title">💡 Input Tips:</div>
+                <div class="tips-content">
+                    <span>📌 Use pi for π</span>
+                    <span>📌 Use ** for powers (x**2 = x²)</span>
+                    <span>📌 Use exp(x) for eˣ</span>
+                    <span>📌 Use log(x) for natural log</span>
+                    <span>📌 Use sqrt(x) for square root</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function toggleCategory(category) {
+            const content = document.getElementById(`content-${category}`);
+            const arrow = document.getElementById(`arrow-${category}`);
+            const header = content.previousElementSibling;
+            
+            if (content.classList.contains('show')) {
+                content.classList.remove('show');
+                arrow.classList.remove('rotated');
+                header.classList.remove('active');
+            } else {
+                content.classList.add('show');
+                arrow.classList.add('rotated');
+                header.classList.add('active');
+            }
+        }
+        
+        function setExample(func, deriv, x, h) {
+            document.getElementById('function').value = func;
+            document.getElementById('trueDerivative').value = deriv;
+            document.getElementById('xValue').value = x;
+            document.getElementById('hValue').value = h;
+            calculate();
+        }
+        
+        function showMethodExample(method) {
+            document.getElementById('card-forward').classList.remove('active');
+            document.getElementById('card-backward').classList.remove('active');
+            document.getElementById('card-central').classList.remove('active');
+            document.getElementById(`card-${method}`).classList.add('active');
+            
+            const exampleTitle = document.getElementById('exampleTitle');
+            const exampleContent = document.getElementById('exampleContent');
+            
+            if (method === 'forward') {
+                exampleTitle.innerHTML = '➡️ Forward Difference Method - 2 Worked Examples';
+                exampleContent.innerHTML = `
+                    <div class="sample-container">
+                        <div class="sample-title">📌 Example 1: f(x) = x² at x = 2</div>
+                        <div class="example-step"><strong>Step 1:</strong> Forward Difference formula: f'(x) = <span class="fraction"><span class="numerator">f(x+h) - f(x)</span><span class="denominator">h</span></span></div>
+                        <div class="example-step"><strong>Step 2:</strong> Substitute: x = 2, h = 0.1 → x + h = 2.1</div>
+                        <div class="example-step"><strong>Step 3:</strong> f(2.1) = (2.1)² = 4.41</div>
+                        <div class="example-step"><strong>Step 4:</strong> f(2) = (2)² = 4</div>
+                        <div class="example-step"><strong>Step 5:</strong> Apply the formula:</div>
+                        <div class="formula-block">
+                            f'(2) = 
+                            <span class="fraction">
+                                <span class="numerator">4.41 - 4</span>
+                                <span class="denominator">0.1</span>
+                            </span> = 
+                            <span class="fraction">
+                                <span class="numerator">0.41</span>
+                                <span class="denominator">0.1</span>
+                            </span> = 4.1
+                        </div>
+                        <div class="example-step"><strong>Step 6:</strong> True derivative: f'(x) = 2x, so f'(2) = 4<br>
+                        <span class="highlight">Absolute Error = |4 - 4.1| = 0.1</span><br>
+                        <span class="highlight">Relative Error = 
+                            <span class="fraction">
+                                <span class="numerator">0.1</span>
+                                <span class="denominator">4</span>
+                            </span> × 100% = 2.5%
+                        </span></div>
+                    </div>
+                    
+                    <div class="sample-container">
+                        <div class="sample-title">📌 Example 2: f(x) = sin(x) at x = π/4</div>
+                        <div class="example-step"><strong>Step 1:</strong> Forward Difference formula: f'(x) = <span class="fraction"><span class="numerator">f(x+h) - f(x)</span><span class="denominator">h</span></span></div>
+                        <div class="example-step"><strong>Step 2:</strong> x = π/4 ≈ 0.785398, h = 0.01 → x + h = 0.795398</div>
+                        <div class="example-step"><strong>Step 3:</strong> f(0.795398) = sin(0.795398) ≈ 0.714142</div>
+                        <div class="example-step"><strong>Step 4:</strong> f(0.785398) = sin(0.785398) ≈ 0.707107</div>
+                        <div class="example-step"><strong>Step 5:</strong> Apply the formula:</div>
+                        <div class="formula-block">
+                            f'(x) = 
+                            <span class="fraction">
+                                <span class="numerator">0.714142 - 0.707107</span>
+                                <span class="denominator">0.01</span>
+                            </span> = 
+                            <span class="fraction">
+                                <span class="numerator">0.007035</span>
+                                <span class="denominator">0.01</span>
+                            </span> = 0.7035
+                        </div>
+                        <div class="example-step"><strong>Step 6:</strong> True derivative: f'(x) = cos(x), so f'(π/4) = cos(π/4) ≈ 0.707107<br>
+                        <span class="highlight">Absolute Error = |0.707107 - 0.7035| = 0.003607</span><br>
+                        <span class="highlight">Relative Error = 
+                            <span class="fraction">
+                                <span class="numerator">0.003607</span>
+                                <span class="denominator">0.707107</span>
+                            </span> × 100% ≈ 0.51%
+                        </span></div>
+                    </div>
+                    <div class="example-step"><strong>💡 Key Insight:</strong> Forward difference is first-order accurate O(h). The error decreases proportionally as h gets smaller.</div>
+                `;
+            }
+            else if (method === 'backward') {
+                exampleTitle.innerHTML = '⬅️ Backward Difference Method - 2 Worked Examples';
+                exampleContent.innerHTML = `
+                    <div class="sample-container">
+                        <div class="sample-title">📌 Example 1: f(x) = x² at x = 2</div>
+                        <div class="example-step"><strong>Step 1:</strong> Backward Difference formula: f'(x) = <span class="fraction"><span class="numerator">f(x) - f(x-h)</span><span class="denominator">h</span></span></div>
+                        <div class="example-step"><strong>Step 2:</strong> Substitute: x = 2, h = 0.1 → x - h = 1.9</div>
+                        <div class="example-step"><strong>Step 3:</strong> f(2) = (2)² = 4</div>
+                        <div class="example-step"><strong>Step 4:</strong> f(1.9) = (1.9)² = 3.61</div>
+                        <div class="example-step"><strong>Step 5:</strong> Apply the formula:</div>
+                        <div class="formula-block">
+                            f'(2) = 
+                            <span class="fraction">
+                                <span class="numerator">4 - 3.61</span>
+                                <span class="denominator">0.1</span>
+                            </span> = 
+                            <span class="fraction">
+                                <span class="numerator">0.39</span>
+                                <span class="denominator">0.1</span>
+                            </span> = 3.9
+                        </div>
+                        <div class="example-step"><strong>Step 6:</strong> True derivative: f'(x) = 2x, so f'(2) = 4<br>
+                        <span class="highlight">Absolute Error = |4 - 3.9| = 0.1</span><br>
+                        <span class="highlight">Relative Error = 
+                            <span class="fraction">
+                                <span class="numerator">0.1</span>
+                                <span class="denominator">4</span>
+                            </span> × 100% = 2.5%
+                        </span></div>
+                    </div>
+                    
+                    <div class="sample-container">
+                        <div class="sample-title">📌 Example 2: f(x) = eˣ at x = 1</div>
+                        <div class="example-step"><strong>Step 1:</strong> Backward Difference formula: f'(x) = <span class="fraction"><span class="numerator">f(x) - f(x-h)</span><span class="denominator">h</span></span></div>
+                        <div class="example-step"><strong>Step 2:</strong> x = 1, h = 0.01 → x - h = 0.99</div>
+                        <div class="example-step"><strong>Step 3:</strong> f(1) = e¹ ≈ 2.718282</div>
+                        <div class="example-step"><strong>Step 4:</strong> f(0.99) = e⁰·⁹⁹ ≈ 2.691234</div>
+                        <div class="example-step"><strong>Step 5:</strong> Apply the formula:</div>
+                        <div class="formula-block">
+                            f'(1) = 
+                            <span class="fraction">
+                                <span class="numerator">2.718282 - 2.691234</span>
+                                <span class="denominator">0.01</span>
+                            </span> = 
+                            <span class="fraction">
+                                <span class="numerator">0.027048</span>
+                                <span class="denominator">0.01</span>
+                            </span> = 2.7048
+                        </div>
+                        <div class="example-step"><strong>Step 6:</strong> True derivative: f'(x) = eˣ, so f'(1) = e ≈ 2.718282<br>
+                        <span class="highlight">Absolute Error = |2.718282 - 2.7048| = 0.013482</span><br>
+                        <span class="highlight">Relative Error = 
+                            <span class="fraction">
+                                <span class="numerator">0.013482</span>
+                                <span class="denominator">2.718282</span>
+                            </span> × 100% ≈ 0.50%
+                        </span></div>
+                    </div>
+                    <div class="example-step"><strong>💡 Key Insight:</strong> Backward difference is also first-order accurate O(h) with similar error magnitude.</div>
+                `;
+            }
+            else if (method === 'central') {
+                exampleTitle.innerHTML = '🎯 Central Difference Method - 2 Worked Examples';
+                exampleContent.innerHTML = `
+                    <div class="sample-container">
+                        <div class="sample-title">📌 Example 1: f(x) = x² at x = 2</div>
+                        <div class="example-step"><strong>Step 1:</strong> Central Difference formula: f'(x) = <span class="fraction"><span class="numerator">f(x+h) - f(x-h)</span><span class="denominator">2h</span></span></div>
+                        <div class="example-step"><strong>Step 2:</strong> Substitute: x = 2, h = 0.1 → x + h = 2.1, x - h = 1.9</div>
+                        <div class="example-step"><strong>Step 3:</strong> f(2.1) = (2.1)² = 4.41</div>
+                        <div class="example-step"><strong>Step 4:</strong> f(1.9) = (1.9)² = 3.61</div>
+                        <div class="example-step"><strong>Step 5:</strong> Apply the formula:</div>
+                        <div class="formula-block">
+                            f'(2) = 
+                            <span class="fraction">
+                                <span class="numerator">4.41 - 3.61</span>
+                                <span class="denominator">2 × 0.1</span>
+                            </span> = 
+                            <span class="fraction">
+                                <span class="numerator">0.8</span>
+                                <span class="denominator">0.2</span>
+                            </span> = 4.0
+                        </div>
+                        <div class="example-step"><strong>Step 6:</strong> True derivative: f'(x) = 2x, so f'(2) = 4<br>
+                        <span class="highlight">Absolute Error = |4 - 4| = 0 ✓ Perfect approximation!</span></div>
+                    </div>
+                    
+                    <div class="sample-container">
+                        <div class="sample-title">📌 Example 2: f(x) = sin(x) at x = π/4</div>
+                        <div class="example-step"><strong>Step 1:</strong> Central Difference formula: f'(x) = <span class="fraction"><span class="numerator">f(x+h) - f(x-h)</span><span class="denominator">2h</span></span></div>
+                        <div class="example-step"><strong>Step 2:</strong> x = π/4 ≈ 0.785398, h = 0.01 → x + h = 0.795398, x - h = 0.775398</div>
+                        <div class="example-step"><strong>Step 3:</strong> f(0.795398) = sin(0.795398) ≈ 0.714142</div>
+                        <div class="example-step"><strong>Step 4:</strong> f(0.775398) = sin(0.775398) ≈ 0.699907</div>
+                        <div class="example-step"><strong>Step 5:</strong> Apply the formula:</div>
+                        <div class="formula-block">
+                            f'(x) = 
+                            <span class="fraction">
+                                <span class="numerator">0.714142 - 0.699907</span>
+                                <span class="denominator">2 × 0.01</span>
+                            </span> = 
+                            <span class="fraction">
+                                <span class="numerator">0.014235</span>
+                                <span class="denominator">0.02</span>
+                            </span> = 0.71175
+                        </div>
+                        <div class="example-step"><strong>Step 6:</strong> True derivative: f'(x) = cos(x), so f'(π/4) = cos(π/4) ≈ 0.707107<br>
+                        <span class="highlight">Absolute Error = |0.707107 - 0.71175| = 0.004643</span><br>
+                        <span class="highlight">Relative Error = 
+                            <span class="fraction">
+                                <span class="numerator">0.004643</span>
+                                <span class="denominator">0.707107</span>
+                            </span> × 100% ≈ 0.66%
+                        </span><br>
+                        Note: Central difference is more accurate than forward/backward for the same h!</div>
+                    </div>
+                    <div class="example-step"><strong>💡 Key Insight:</strong> Central difference is second-order accurate O(h²). It cancels first-order error terms, making it much more accurate!</div>
+                `;
+            }
+        }
+        
+        async function calculate() {
+            const formData = new FormData();
+            formData.append('function', document.getElementById('function').value);
+            formData.append('true_derivative', document.getElementById('trueDerivative').value);
+            formData.append('x_value', document.getElementById('xValue').value);
+            formData.append('h_value', document.getElementById('hValue').value);
+            
+            try {
+                const response = await fetch('/calculate', { method: 'POST', body: formData });
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                document.getElementById('placeholder').style.display = 'none';
+                const resultsDiv = document.getElementById('results');
+                resultsDiv.style.display = 'block';
+                
+                let html = '<h3 style="margin-bottom: 20px; color: #f0abfc;">📊 Results</h3>';
+                html += `<div class="result-item forward"><h4>➡️ Forward Difference</h4><div class="result-value">${data.forward.toFixed(8)}</div>${data.forward_error ? `<div class="error-value">Error: ${data.forward_error.toFixed(8)}</div>` : ''}</div>`;
+                html += `<div class="result-item backward"><h4>⬅️ Backward Difference</h4><div class="result-value">${data.backward.toFixed(8)}</div>${data.backward_error ? `<div class="error-value">Error: ${data.backward_error.toFixed(8)}</div>` : ''}</div>`;
+                html += `<div class="result-item central"><h4>🎯 Central Difference</h4><div class="result-value">${data.central.toFixed(8)}</div>${data.central_error ? `<div class="error-value">Error: ${data.central_error.toFixed(8)}</div>` : ''}</div>`;
+                
+                if (data.true_derivative !== undefined) {
+                    html += `<div class="result-item true"><h4>✅ True Derivative</h4><div class="result-value">${data.true_derivative.toFixed(8)}</div></div>`;
+                }
+                
+                resultsDiv.innerHTML = html;
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        window.onload = function() {
+            showMethodExample('forward');
+        };
+    </script>
+</body>
+</html>

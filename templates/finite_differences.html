@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Finite Differences Calculator{% endblock %}
+
+{% block content %}
+<style>
+    .discussion, .example, .calculator {
+        background: white;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h1, h2, h3 {
+        color: #2c3e50;
+        margin-bottom: 1rem;
+    }
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: bold;
+    }
+    input[type="text"], input[type="number"] {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+    }
+    small {
+        display: block;
+        margin-top: 0.25rem;
+        color: #666;
+    }
+    button {
+        background: #3498db;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+    button:hover {
+        background: #2980b9;
+    }
+    .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+    }
+    .results-table th, .results-table td {
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    .results-table th {
+        background: #34495e;
+        color: white;
+    }
+    .error {
+        background: #e74c3c;
+        color: white;
+        padding: 1rem;
+        border-radius: 5px;
+        margin-top: 1rem;
+    }
+    .note {
+        background: #ecf0f1;
+        padding: 0.75rem;
+        border-left: 4px solid #3498db;
+        margin-top: 1rem;
+    }
+    .exact {
+        background: #d5f4e6;
+        padding: 0.5rem;
+        margin-top: 1rem;
+        text-align: center;
+        font-weight: bold;
+    }
+    .accuracy-note {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: #f9e79f;
+        border-radius: 5px;
+    }
+</style>
+
+<div class="container">
+    <h1>Finite Differences Method</h1>
+    
+    <section class="discussion">
+        <h2>Mathematical Discussion</h2>
+        <p>Finite difference methods approximate derivatives using function values at discrete points.</p>
+        
+        <h3>1. Forward Difference</h3>
+        <p>$$f'(x) \approx \frac{f(x+h) - f(x)}{h}$$</p>
+        <p>Error term: \(-\frac{h}{2}f''(\xi)\) where \(\xi \in [x, x+h]\)</p>
+        
+        <h3>2. Backward Difference</h3>
+        <p>$$f'(x) \approx \frac{f(x) - f(x-h)}{h}$$</p>
+        <p>Error term: \(\frac{h}{2}f''(\xi)\) where \(\xi \in [x-h, x]\)</p>
+        
+        <h3>3. Central Difference</h3>
+        <p>$$f'(x) \approx \frac{f(x+h) - f(x-h)}{2h}$$</p>
+        <p>Error term: \(-\frac{h^2}{6}f'''(\xi)\) where \(\xi \in [x-h, x+h]\)</p>
+    </section>
+
+    <section class="example">
+        <h2>Worked Example 1: f(x) = x² at x = 2</h2>
+        <p>Compute derivative of \(f(x) = x^2\) at \(x = 2\) using \(h = 0.1\)</p>
+        
+        <h3>Forward Difference:</h3>
+        <p>\(f'(2) \approx \frac{f(2.1) - f(2)}{0.1} = \frac{4.41 - 4}{0.1} = 4.1\)</p>
+        <p>Error: \(|4.1 - 4| = 0.1\)</p>
+        
+        <h3>Backward Difference:</h3>
+        <p>\(f'(2) \approx \frac{f(2) - f(1.9)}{0.1} = \frac{4 - 3.61}{0.1} = 3.9\)</p>
+        <p>Error: \(|3.9 - 4| = 0.1\)</p>
+        
+        <h3>Central Difference:</h3>
+        <p>\(f'(2) \approx \frac{f(2.1) - f(1.9)}{0.2} = \frac{4.41 - 3.61}{0.2} = 4.0\)</p>
+        <p>Error: \(|4.0 - 4| = 0.0\) (exact!)</p>
+        
+        <p class="note">Note: Central difference gives exact result for quadratic functions!</p>
+    </section>
+
+    <section class="example">
+        <h2>Worked Example 2: f(x) = sin(x) at x = π/4</h2>
+        <p>Compute derivative of \(f(x) = \sin(x)\) at \(x = \pi/4 \approx 0.785398\) using \(h = 0.1\)</p>
+        <p>Exact derivative: \(f'(\pi/4) = \cos(\pi/4) \approx 0.707107\)</p>
+        
+        <h3>Forward Difference:</h3>
+        <p>\(f'(0.785398) \approx \frac{\sin(0.885398) - \sin(0.785398)}{0.1}\)</p>
+        <p>= \(\frac{0.772787 - 0.707107}{0.1} = 0.656800\)</p>
+        <p>Error: \(|0.656800 - 0.707107| = 0.050307\)</p>
+        
+        <h3>Backward Difference:</h3>
+        <p>\(f'(0.785398) \approx \frac{\sin(0.785398) - \sin(0.685398)}{0.1}\)</p>
+        <p>= \(\frac{0.707107 - 0.633142}{0.1} = 0.739650\)</p>
+        <p>Error: \(|0.739650 - 0.707107| = 0.032543\)</p>
+        
+        <h3>Central Difference:</h3>
+        <p>\(f'(0.785398) \approx \frac{\sin(0.885398) - \sin(0.685398)}{0.2}\)</p>
+        <p>= \(\frac{0.772787 - 0.633142}{0.2} = 0.698225\)</p>
+        <p>Error: \(|0.698225 - 0.707107| = 0.008882\)</p>
+        
+        <p class="note">Central difference is more accurate than forward/backward!</p>
+    </section>
+
+    <section class="calculator">
+        <h2>Interactive Calculator</h2>
+        <form id="calculator-form">
+            <div class="form-group">
+                <label for="function">Function f(x):</label>
+                <input type="text" id="function" name="function" value="x**2" required>
+                <small>Examples: x**2, sin(x), exp(x), x**3 + 2*x, log(x)</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="x">Point x:</label>
+                <input type="number" id="x" name="x" step="any" value="2.0" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="h">Step size h:</label>
+                <input type="number" id="h" name="h" step="any" value="0.001" required>
+                <small>Smaller h gives better accuracy (typical values: 0.1, 0.01, 0.001)</small>
+            </div>
+            
+            <button type="submit">Calculate Derivatives</button>
+        </form>
+        
+        <div id="results" style="display: none;">
+            <h3>Results:</h3>
+            <div id="results-content"></div>
+        </div>
+        
+        <div id="error" style="display: none;" class="error"></div>
+    </section>
+</div>
+
+<script>
+document.getElementById('calculator-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const function_str = document.getElementById('function').value;
+    const x = parseFloat(document.getElementById('x').value);
+    const h = parseFloat(document.getElementById('h').value);
+    
+    const resultsDiv = document.getElementById('results');
+    const errorDiv = document.getElementById('error');
+    const resultsContent = document.getElementById('results-content');
+    
+    resultsDiv.style.display = 'none';
+    errorDiv.style.display = 'none';
+    
+    try {
+        const response = await fetch('/api/calculate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ function: function_str, x, h })
+        });
+        
+        const data = await response.json();
+        
+        if (data.error) {
+            errorDiv.textContent = data.error;
+            errorDiv.style.display = 'block';
+            return;
+        }
+        
+        resultsContent.innerHTML = `
+            <table class="results-table">
+                <tr><th>Method</th><th>Derivative Value</th><th>Error</th></tr>
+                <tr><td>Forward Difference</td><td>${data.results.forward.toFixed(8)}</td><td>${data.errors.forward_error ? data.errors.forward_error.toFixed(8) : 'N/A'}</td></tr>
+                <tr><td>Backward Difference</td><td>${data.results.backward.toFixed(8)}</td><td>${data.errors.backward_error ? data.errors.backward_error.toFixed(8) : 'N/A'}</td></tr>
+                <tr><td>Central Difference</td><td>${data.results.central.toFixed(8)}</td><td>${data.errors.central_error ? data.errors.central_error.toFixed(8) : 'N/A'}</td></tr>
+                <tr><td>Second Derivative</td><td colspan="2">${data.results.second_derivative.toFixed(8)}</td></tr>
+            </table>
+            ${data.exact ? `<p class="exact">Exact derivative: ${data.exact.toFixed(8)}</p>` : ''}
+            <div class="accuracy-note">
+                <h4>Accuracy Analysis:</h4>
+                <p>Central difference is more accurate than forward/backward differences.</p>
+            </div>
+        `;
+        resultsDiv.style.display = 'block';
+        
+        if (window.MathJax) {
+            MathJax.typesetPromise();
+        }
+    } catch (err) {
+        errorDiv.textContent = 'Network error: ' + err.message;
+        errorDiv.style.display = 'block';
+    }
+});
+</script>
+{% endblock %}
